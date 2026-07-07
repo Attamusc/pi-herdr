@@ -1,0 +1,16 @@
+{
+  "name": "@attamusc/pi-herdr",
+  "version": "0.1.0",
+  "description": "Pi extension that reports agent state to herdr",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "author": "Attamusc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Attamusc/pi-herdr.git"
+  }
+}
