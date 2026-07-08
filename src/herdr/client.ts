@@ -89,7 +89,7 @@ function socketRequest(options: SocketRequestOptions): Promise<SocketOutcome> {
   })
 }
 
-export type HerdrAgentState = "idle" | "working" | "blocked" | "done"
+export type HerdrAgentState = "idle" | "working" | "blocked"
 
 export interface ReportAgentOptions {
   state: HerdrAgentState

@@ -71,7 +71,7 @@ export class HerdrStateCoordinator {
     await this.herdr.reportAgent({ state: "working", customStatus })
   }
 
-  /** Called on agent_end. Transitions to blocked (subagent wait) or done. */
+  /** Called on agent_end. Transitions to blocked (subagent wait) or finished. */
   async handleAgentEnd(hasPendingMessages: boolean): Promise<void> {
     if (!this.isWorking) return
 
@@ -105,8 +105,14 @@ export class HerdrStateCoordinator {
       return
     }
 
-    // Agent truly finished — needs human input
-    await this.herdr.reportAgent({ state: "done" })
+    // Agent truly finished — needs human input.
+    //
+    // herdr has no reportable `done` state: `pane.report_agent` only accepts
+    // idle|working|blocked|unknown and rejects "done" outright. `done` is a
+    // *derived presentation* — herdr shows a pane that went working→idle while
+    // unfocused as "done" (blue, unseen), then "idle" (green) once you focus it
+    // (SG1). So we report `idle`; herdr surfaces the done/seen distinction.
+    await this.herdr.reportAgent({ state: "idle" })
   }
 
   /**

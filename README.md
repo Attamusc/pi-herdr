@@ -11,9 +11,11 @@ Herdr shows which agent panes are blocked, working, done, or idle in its sidebar
 | `idle` | `idle` | (empty) |
 | `working` (e.g. "bash") | `working` | `"bash"` / `"2 tools"` |
 | `waiting-on-subagent` | `blocked` | `"waiting on N subagents"` |
-| `needs-attention` | `done` | (empty) |
+| `needs-attention` (finished) | `idle` → shown as **done** | (empty) |
 
 `state` is semantic — it drives herdr's waits, notifications, and workspace rollups. `custom_status` is visual, capped at 32 characters.
+
+> **On "done":** herdr's `pane.report_agent` only accepts `idle`, `working`, `blocked`, `unknown` — it **rejects** `done`. `done` is not a reportable state; it is herdr's *presentation* of a pane that transitioned working→idle while unfocused (blue = "finished, unseen"), which reverts to `idle` (green = "seen") once you focus the pane. So on completion pi-herdr reports `idle` and lets herdr surface the done/seen distinction.
 
 ## Install
 
@@ -51,9 +53,9 @@ Connection is per-call (no persistent socket). Errors are logged to stderr and s
 
 ## SG1 Status — `done` State Clearing (Fallback NOT Active)
 
-The `done` state clears automatically when you return attention to the herdr pane — herdr transitions `done → idle` on pane focus.
+On completion pi-herdr reports `state: idle`. herdr presents an unfocused pane that transitioned working→idle as **done** (blue, "finished, unseen") and reverts it to `idle` (green, "seen") when you return attention to the pane — herdr transitions the *presentation* `done → idle` on pane focus.
 
-**The 10-second attention timer and `onTerminalInput` keystroke-clear are NOT implemented.** Herdr's native focus detection is the mechanism (per SPIKE.md SG1 finding: D7 stands).
+**The 10-second attention timer and `onTerminalInput` keystroke-clear are NOT implemented.** Herdr's native focus detection is the mechanism (per SPIKE.md SG1 finding: D7 stands). Note: `done` is a herdr-derived presentation, not a state pi-herdr reports — `pane.report_agent` rejects `done` (accepts only idle/working/blocked/unknown), so reporting `idle` is what triggers the done-then-seen behaviour.
 
 **Caveat:** Focus detection is at the herdr-client level — returning to the herdr TUI — not OS window focus. If you are looking at a done pane inside herdr but the herdr terminal window is itself unfocused, the state may not clear until you bring herdr to the foreground. This is an accepted loss (D13 posture).
 
